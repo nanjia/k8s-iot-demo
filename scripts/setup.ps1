@@ -52,6 +52,9 @@ $snippet = @'
 
 [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]
   endpoint = ["https://docker.m.daocloud.io", "https://registry-1.docker.io"]
+
+[plugins."io.containerd.grpc.v1.cri".registry.mirrors."ghcr.io"]
+  endpoint = ["https://ghcr.nju.edu.cn", "https://ghcr.io"]
 '@
 $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($snippet))
 podman exec $node sh -c "grep -q daocloud /etc/containerd/config.toml || echo $b64 | base64 -d >> /etc/containerd/config.toml"

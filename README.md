@@ -203,8 +203,10 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 | --- | --- |
 | `github.com` 的 git 协议被阻断 | Argo 的 repoURL 用 `https://gh-proxy.com/https://github.com/...git` 中转（只读拉取，公开仓库无需凭据） |
 | GHCR 可以访问，但要匿名拉公开镜像 | 仓库设为公开，包可见性默认跟随仓库；私有仓库需给节点配 `imagePullSecret` |
+| 节点直连 `ghcr.io` 拉镜像极慢（几十分钟拉不完） | 给节点 containerd 加 `ghcr.io → ghcr.nju.edu.cn` 镜像源（已写进 `setup.ps1`） |
 | Argo 的 redis 镜像在 `public.ecr.aws`，拉不动 | 换成 `docker.io/library/redis:8.10.1-alpine`，并用 Podman 预导入节点 |
 | Argo 清单里 `imagePullPolicy: Always`，重启就重拉 228MB | 改成 `IfNotPresent`，镜像走节点缓存 |
+| CI 机器人回写 tag 后，本地 `git push` 被拒 | `git pull --rebase` 后再推（本地落后一个 `chore: deploy` 提交） |
 
 ### 回滚
 
