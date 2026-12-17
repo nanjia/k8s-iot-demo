@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: iot-demo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    # github.com 的 git 协议在国内网络常被阻断，用 gh-proxy 中转（只读拉取，公开仓库无需凭据）
+    repoURL: https://gh-proxy.com/https://github.com/nanjia/k8s-iot-demo.git
+    targetRevision: main
+    path: k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: iot-demo
+  syncPolicy:
+    automated:
+      prune: true      # Git 里删掉的对象，集群里也删
+      selfHeal: true   # 有人手工改集群 -> 自动拉回 Git 状态
+    syncOptions:
+      - CreateNamespace=false
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

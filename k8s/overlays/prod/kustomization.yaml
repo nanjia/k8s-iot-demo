@@ -1,0 +1,12 @@
+# 生产环境覆盖层：CI 只改这个文件的 newTag，Argo CD 检测到差异后自动同步
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: localhost/telemetry-api
+    newName: ghcr.io/nanjia/k8s-iot-demo
+    newTag: "0.1.0"        # ← 由 GitHub Actions 自动回写为 commit sha
+replicas:
+  - name: telemetry-api
+    count: 2

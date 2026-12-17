@@ -1,0 +1,64 @@
+# 建表脚本放 ConfigMap，用一次性 Job 执行 —— 数据库迁移不要塞进应用启动逻辑
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-schema
+  namespace: iot-demo
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS telemetry_point (
+      id          BIGSERIAL PRIMARY KEY,
+      device_id   TEXT NOT NULL,
+      metric      TEXT NOT NULL DEFAULT 'temperature',
+      value       DOUBLE PRECISION NOT NULL,
+      reported_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS idx_point_device_time
+      ON telemetry_point (device_id, reported_at DESC);
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: telemetry-migrate
+  namespace: iot-demo
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600   # 完成后 1 小时自动清理，避免堆积
+  template:
+    spec:
+      restartPolicy: OnFailure
+      initContainers:
+        # 等数据库真正可连接，再执行建表
+        - name: wait-for-db
+          image: docker.io/library/postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - |
+              for i in $(seq 1 30); do
+                if pg_isready -h postgres -p 5432 -U telemetry -d telemetry; then
+                  echo "database is ready"; exit 0
+                fi
+                echo "waiting for database ($i/30)"; sleep 2
+              done
+              echo "database not ready, give up"; exit 1
+      containers:
+        - name: migrate
+          image: docker.io/library/postgres:16-alpine
+          envFrom:
+            - configMapRef:
+                name: telemetry-config
+            - secretRef:
+                name: telemetry-secret
+          command:
+            - sh
+            - -c
+            - psql -v ON_ERROR_STOP=1 -f /sql/init.sql
+          volumeMounts:
+            - name: sql
+              mountPath: /sql
+      volumes:
+        - name: sql
+          configMap:
+            name: telemetry-schema

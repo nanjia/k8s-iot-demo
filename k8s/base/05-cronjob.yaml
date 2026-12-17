@@ -1,0 +1,33 @@
+# 定时任务：清理 7 天前的历史数据（演示 CronJob，方便观察所以设成每 10 分钟）
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: telemetry-cleanup
+  namespace: iot-demo
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  startingDeadlineSeconds: 120
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: docker.io/library/postgres:16-alpine
+              envFrom:
+                - configMapRef:
+                    name: telemetry-config
+                - secretRef:
+                    name: telemetry-secret
+              command:
+                - sh
+                - -c
+                - |
+                  before=$(psql -tAc "SELECT count(*) FROM telemetry_point WHERE reported_at < now() - interval '7 days'")
+                  psql -v ON_ERROR_STOP=1 -c "DELETE FROM telemetry_point WHERE reported_at < now() - interval '7 days'"
+                  echo "已删除 $before 条 7 天前的数据"

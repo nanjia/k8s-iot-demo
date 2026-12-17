@@ -1,0 +1,23 @@
+# 普通配置走 ConfigMap；密码这类敏感信息走 Secret
+# 注意：Secret 默认只是 base64 编码，生产环境应配合 SealedSecret / External Secrets / KMS 加密
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-config
+  namespace: iot-demo
+data:
+  PGHOST: postgres
+  PGPORT: "5432"
+  PGDATABASE: telemetry
+  PGUSER: telemetry
+  APP_ENV: demo
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: telemetry-secret
+  namespace: iot-demo
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "P@ssw0rd-demo"
+  PGPASSWORD: "P@ssw0rd-demo"

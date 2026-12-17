@@ -1,0 +1,12 @@
+# 本地开发层：直接用 kind 节点里已导入的本地镜像，不依赖 GHCR
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: localhost/telemetry-api
+    newName: localhost/telemetry-api
+    newTag: "0.1.0"
+replicas:
+  - name: telemetry-api
+    count: 2
