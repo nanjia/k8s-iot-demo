@@ -19,8 +19,14 @@ def test_healthz():
 
 def test_routes_registered():
     paths = {route.path for route in main.app.routes}
-    for p in ("/healthz", "/readyz", "/api/v1/points", "/api/v1/stats", "/"):
+    for p in ("/healthz", "/readyz", "/version", "/api/v1/points", "/api/v1/stats", "/"):
         assert p in paths, f"缺少路由 {p}"
+
+
+def test_version():
+    r = client.get("/version")
+    assert r.status_code == 200
+    assert r.json()["service"] == "telemetry-api"
 
 
 def test_point_payload_validation():

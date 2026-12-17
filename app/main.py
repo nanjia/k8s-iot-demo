@@ -26,6 +26,7 @@ DB_CONF = dict(
 )
 
 APP_ENV = os.getenv("APP_ENV", "dev")
+APP_VERSION = os.getenv("APP_VERSION", "0.2.0")
 SERVICE_NAME = "telemetry-api"
 
 app = FastAPI(title="Telemetry API", version="0.1.0")
@@ -45,6 +46,11 @@ class PointIn(BaseModel):
 @app.get("/healthz")
 def healthz():
     return {"status": "ok", "env": APP_ENV}
+
+
+@app.get("/version")
+def version():
+    return {"service": SERVICE_NAME, "version": APP_VERSION}
 
 
 @app.get("/readyz")
