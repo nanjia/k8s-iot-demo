@@ -6,7 +6,7 @@ resources:
 images:
   - name: localhost/telemetry-api
     newName: ghcr.io/nanjia/k8s-iot-demo
-    newTag: "0.1.0"        # ← 由 GitHub Actions 自动回写为 commit sha
+    newTag: "71a50071ba7a52d489fe268726b299c08ccd2148"
 replicas:
   - name: telemetry-api
     count: 2
