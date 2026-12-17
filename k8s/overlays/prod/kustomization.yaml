@@ -6,7 +6,7 @@ resources:
 images:
   - name: localhost/telemetry-api
     newName: ghcr.io/nanjia/k8s-iot-demo
-    newTag: "71a50071ba7a52d489fe268726b299c08ccd2148"
+    newTag: "49f6c3625cdc7b982234851eb765cd8a46546805"
 replicas:
   - name: telemetry-api
     count: 2
